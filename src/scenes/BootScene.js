@@ -1,4 +1,4 @@
-import { COLORS } from '../../../../shared/config/gameConfig.js';
+import { COLORS } from '@shared/config/gameConfig.js';
 
 import Phaser from 'phaser';
 window.Phaser = Phaser;
