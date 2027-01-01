@@ -36,6 +36,7 @@ export class GameScene extends Phaser.Scene {
         this.draggedBlock = null;
         this.dragOffset = { x: 0, y: 0 };
         this.availableCells = [];
+        this.paused = false;
     }
 
     create() {
@@ -75,6 +76,9 @@ export class GameScene extends Phaser.Scene {
         this.input.on('pointerdown', this.onPointerDown, this);
         this.input.on('pointermove', this.onPointerMove, this);
         this.input.on('pointerup', this.onPointerUp, this);
+
+        // Pause menu (ESC)
+        this.input.keyboard.on('keydown-ESC', this.togglePause, this);
 
         // Game over check
         this.checkGameOver();
@@ -176,6 +180,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     onPointerDown(pointer) {
+        if (this.paused) return;
         // Check if clicking a block
         for (const block of this.blocks) {
             if (block.placed) continue;
@@ -190,6 +195,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     onPointerMove(pointer) {
+        if (this.paused) return;
         if (!this.draggedBlock) return;
         this.draggedBlock.x = pointer.x - this.dragOffset.x;
         this.draggedBlock.y = pointer.y - this.dragOffset.y;
@@ -198,6 +204,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     onPointerUp() {
+        if (this.paused) return;
         if (!this.draggedBlock) return;
         const block = this.draggedBlock;
         this.draggedBlock = null;
@@ -376,5 +383,23 @@ export class GameScene extends Phaser.Scene {
             (this.cameras.main.width - GRID_SIZE * CELL_SIZE) / 2 - 200,
             120 + GRID_SIZE * CELL_SIZE + 60
         );
+    }
+
+    togglePause() {
+        if (this.gameOver) return;
+        this.paused = !this.paused;
+
+        if (this.paused) {
+            this.pauseText = this.add.text(
+                this.cameras.main.centerX,
+                this.cameras.main.centerY,
+                'PAUSED\nPress ESC to resume',
+                { fontSize: '28px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial Black, sans-serif', align: 'center', stroke: '#000000', strokeThickness: 3 }
+            ).setOrigin(0.5).setDepth(101);
+            this.pauseOverlay = this.add.rectangle(0, 0, this.cameras.main.width, this.cameras.main.height, 0x000000, 0.5).setOrigin(0).setDepth(100);
+        } else {
+            if (this.pauseText) this.pauseText.destroy();
+            if (this.pauseOverlay) this.pauseOverlay.destroy();
+        }
     }
 }
