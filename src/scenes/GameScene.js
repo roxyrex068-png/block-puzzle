@@ -254,6 +254,7 @@ export class GameScene extends Phaser.Scene {
         // Check rows
         for (let r = 0; r < GRID_SIZE; r++) {
             if (this.grid[r].every(cell => cell === 1)) {
+                this.particleFlash(r, 'row');
                 for (let c = 0; c < GRID_SIZE; c++) this.grid[r][c] = 0;
                 rowsCleared++;
             }
@@ -266,12 +267,14 @@ export class GameScene extends Phaser.Scene {
                 if (this.grid[r][c] === 0) { full = false; break; }
             }
             if (full) {
+                this.particleFlash(c, 'col');
                 for (let r = 0; r < GRID_SIZE; r++) this.grid[r][c] = 0;
                 colsCleared++;
             }
         }
 
         if (rowsCleared > 0 || colsCleared > 0) {
+            this.cameras.main.shake(100, 0.01);
             const cleared = rowsCleared + colsCleared;
             this.score += cleared * 100 + (cleared - 1) * 50;
             this.scoreText.setText(`Score: ${this.score}`);
@@ -288,6 +291,27 @@ export class GameScene extends Phaser.Scene {
                     )
                 });
             }
+        }
+    }
+
+    particleFlash(index, type) {
+        const particles = [];
+        for (let i = 0; i < 10; i++) {
+            const x = type === 'row' 
+                ? (this.cameras.main.width - GRID_SIZE * CELL_SIZE) / 2 + index * CELL_SIZE + CELL_SIZE / 2
+                : (this.cameras.main.width - GRID_SIZE * CELL_SIZE) / 2 + index * CELL_SIZE + CELL_SIZE / 2;
+            const y = type === 'row' 
+                ? index * CELL_SIZE + 120
+                : (this.cameras.main.height / 2) - (GRID_SIZE * CELL_SIZE) / 2;
+            const p = this.add.circle(x, y, 5, NEON_COLORS.NEON_PINK, 0.8);
+            this.tweens.add({
+                targets: p,
+                scale: 10,
+                alpha: 0,
+                duration: 300,
+                onComplete: () => p.destroy()
+            });
+            particles.push(p);
         }
     }
 
@@ -314,6 +338,8 @@ export class GameScene extends Phaser.Scene {
         }
 
         // Game over
+        this.cameras.main.shake(300, 0.03);
+        this.createLineClearAnimation();
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) this.registry.set('highScore', this.score);
         this.time.addEvent({
@@ -322,6 +348,22 @@ export class GameScene extends Phaser.Scene {
                 this.soundManager.playGameOverSound();
                 this.scene.start('GameOverScene', { score: this.score });
             }
+        });
+    }
+
+    createLineClearAnimation() {
+        this.tweens.add({
+            targets: this.scoreText,
+            scale: 1.5,
+            duration: 200,
+            yoyo: true,
+            repeat: 2
+        });
+        this.tweens.add({
+            targets: { alpha: [1, 0, 1] },
+            alpha: 1,
+            duration: 300,
+            repeat: 1
         });
     }
 
