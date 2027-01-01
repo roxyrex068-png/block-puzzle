@@ -280,10 +280,13 @@ export class GameScene extends Phaser.Scene {
 
             // Check if all blocks placed - spawn new set
             if (this.blocks.every(b => b.placed)) {
-                this.time.delayedEvent(300, () => this.createBlocks(
-                    (this.cameras.main.width - GRID_SIZE * CELL_SIZE) / 2 - 200,
-                    120 + GRID_SIZE * CELL_SIZE + 60
-                ));
+                this.time.addEvent({
+                    delay: 300,
+                    callback: () => this.createBlocks(
+                        (this.cameras.main.width - GRID_SIZE * CELL_SIZE) / 2 - 200,
+                        120 + GRID_SIZE * CELL_SIZE + 60
+                    )
+                });
             }
         }
     }
@@ -313,9 +316,12 @@ export class GameScene extends Phaser.Scene {
         // Game over
         const highScore = this.registry.get('highScore') || 0;
         if (this.score > highScore) this.registry.set('highScore', this.score);
-        this.time.delayedEvent(500, () => {
-            this.soundManager.playGameOverSound();
-            this.scene.start('GameOverScene', { score: this.score });
+        this.time.addEvent({
+            delay: 500,
+            callback: () => {
+                this.soundManager.playGameOverSound();
+                this.scene.start('GameOverScene', { score: this.score });
+            }
         });
     }
 
