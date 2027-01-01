@@ -8,6 +8,14 @@ export class BootScene extends Phaser.Scene {
         // No external assets needed - everything drawn with graphics
     }
     create() {
+        // Hide the loading overlay
+        const loadingEl = document.querySelector('.loading');
+        if (loadingEl) loadingEl.style.display = 'none';
+
+        // Focus canvas for keyboard input
+        const canvas = this.game.canvas;
+        if (canvas) canvas.focus();
+
         this.registry.set('volume', 1.0);
         this.registry.set('score', 0);
         this.registry.set('highScore', 0);
