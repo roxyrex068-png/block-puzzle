@@ -22,10 +22,21 @@ export class GameOverScene extends Phaser.Scene {
             fontSize: '32px', fill: '#ffffff', fontFamily: 'Arial, sans-serif'
         }).setOrigin(0.5);
 
-        const highScore = this.registry.get('highScore') || 0;
-        this.add.text(this.cameras.main.centerX, 280, `Best: ${Utils.formatScore(highScore)}`, {
+        const highScore = Utils.getHighScore('block-puzzle');
+        let newBest = false;
+        if (this.score > highScore) {
+            Utils.setHighScore('block-puzzle', this.score);
+            newBest = true;
+        }
+        const displayBest = Math.max(highScore, this.score);
+        this.add.text(this.cameras.main.centerX, 280, `Best: ${Utils.formatScore(displayBest)}`, {
             fontSize: '24px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial, sans-serif'
         }).setOrigin(0.5);
+        if (newBest) {
+            this.add.text(this.cameras.main.centerX, 310, 'NEW BEST!', {
+                fontSize: '20px', fill: NEON_COLORS.NEON_GREEN, fontFamily: 'Arial Black, sans-serif'
+            }).setOrigin(0.5);
+        }
 
         Utils.createButton(this, this.cameras.main.centerX, 360, 'Play Again', () => {
             this.scene.start('GameScene');

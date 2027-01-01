@@ -29,8 +29,9 @@ export class MenuScene extends Phaser.Scene {
         }, { backgroundColor: NEON_COLORS.NEON_PURPLE, fontSize: '24px', fill: '#ffffff' });
         settingsBtn.setOrigin(0.5);
 
-        // High score
-        const highScore = this.registry.get('highScore') || 0;
+        // High score - load from localStorage
+        const highScore = Utils.getHighScore('block-puzzle');
+        this.registry.set('highScore', highScore);
         this.add.text(this.cameras.main.centerX, 440, `Best: ${Utils.formatScore(highScore)}`, {
             fontSize: '24px', fill: NEON_COLORS.NEON_YELLOW, fontFamily: 'Arial Black, sans-serif'
         }).setOrigin(0.5);
